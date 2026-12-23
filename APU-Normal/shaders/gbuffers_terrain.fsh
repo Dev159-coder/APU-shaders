@@ -20,6 +20,7 @@ varying float fogFactor;
 varying float isLeaf;
 varying float isGrass;
 varying float isTrunk;
+varying vec3 blockColor;
 
 void main() {
     vec4 color = texture2D(texture, texcoord) * glcolor;
