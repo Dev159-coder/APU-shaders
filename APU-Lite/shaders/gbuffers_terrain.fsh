@@ -2,7 +2,7 @@
 uniform sampler2D texture; uniform sampler2D lightmap; uniform sampler2DShadow shadowmap;
 uniform mat4 gbufferModelViewInverse; uniform mat4 shadowModelView; uniform mat4 shadowProjection;
 uniform vec3 skyColor; uniform vec3 fogColor; uniform vec3 sunPosition;
-varying vec2 texcoord; varying vec2 lmcoord; varying vec3 normal; varying vec4 glcolor; varying vec3 worldPos; varying float fogFactor; varying float isLeaf; varying float isGrass; varying float isTrunk;
+varying vec2 texcoord; varying vec2 lmcoord; varying vec3 normal; varying vec4 glcolor; varying vec3 worldPos; varying float fogFactor; varying float isLeaf; varying float isGrass; varying float isTrunk; varying vec3 blockColor;
 void main() {
     vec4 color = texture2D(texture, texcoord) * glcolor;
     vec4 light = texture2D(lightmap, lmcoord);
