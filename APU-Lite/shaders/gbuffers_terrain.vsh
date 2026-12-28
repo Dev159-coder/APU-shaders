@@ -13,18 +13,12 @@ varying float fogFactor;
 varying float isLeaf;
 varying float isGrass;
 varying float isTrunk;
-🔴 varying vec3 blockColor; // NOUVELLE LIGNE - remplace mc_Entity
 
 void main() {
     texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
     lmcoord = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
     normal = normalize(gl_NormalMatrix * gl_Normal);
     glcolor = gl_Color;
-🔴     blockColor = gl_Color.rgb; // NOUVELLE LIGNE
-
-    // 🔴 TOUT CE BLOC REMPLACE L'ANCIEN AVEC mc_Entity
-    // 🔴 AVANT c'était : if (mc_Entity.x == 18.0) etc = ERREUR en 26.4.1
-    // 🔴 MAINTENANT on détecte par la couleur, ça marche en 26.4.1
     isLeaf = 0.0;
     isGrass = 0.0;
     isTrunk = 0.0;
