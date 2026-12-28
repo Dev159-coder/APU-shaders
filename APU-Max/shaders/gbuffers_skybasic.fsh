@@ -77,7 +77,7 @@ void main() {
         // Trou noir
         vec3 blackHoleDir = normalize(vec3(0.35, 0.55, -0.6));
         float distBH = distance(dir, blackHoleDir);
-        float ring = smoothstep(0.09, 0.07, distBH) - smoothstep(0.055, 0.045, distBH);
+        float ring = smoothstep(0.045, 0.055, distBH) * (1.0 - smoothstep(0.07, 0.09, distBH));
         float hole = 1.0 - smoothstep(0.05, 0.055, distBH);
         col = mix(col, vec3(0.0, 0.0, 0.0), hole);
         col += vec3(1.0, 0.55, 0.15) * ring * 1.4;
