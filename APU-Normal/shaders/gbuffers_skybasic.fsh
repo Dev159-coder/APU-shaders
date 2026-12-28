@@ -8,17 +8,6 @@ varying vec3 worldPos;
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
-float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
 void main() {
     vec3 dir = normalize(worldPos);
     vec3 sunDir = normalize(sunPosition);
@@ -47,10 +36,13 @@ void main() {
         col = mix(col, vec3(0.03, 0.04, 0.12), 0.85);
 
         // Etoiles
-        vec2 uv = dir.xz / (dir.y + 0.4) * 45.0;
-        float star = step(0.997, hash(floor(uv)));
-        float twinkle = 0.6 + 0.4 * sin(frameTimeCounter * 2.0 + hash(floor(uv)) * 20.0);
-        vec3 starColor = mix(vec3(1.0, 0.9, 0.7), vec3(0.7, 0.85, 1.0), hash(floor(uv)));
+        float projection = dir.y + 0.4;
+        projection = (projection < 0.0 ? -1.0 : 1.0) * max(abs(projection), 0.05);
+        vec2 uv = dir.xz / projection * 45.0;
+        float starSeed = hash(floor(uv));
+        float star = step(0.997, starSeed);
+        float twinkle = 0.6 + 0.4 * sin(frameTimeCounter * 2.0 + starSeed * 20.0);
+        vec3 starColor = mix(vec3(1.0, 0.9, 0.7), vec3(0.7, 0.85, 1.0), starSeed);
         col += vec3(star * twinkle * 1.0);
         col += starColor * star * twinkle * 0.4;
 
@@ -64,12 +56,13 @@ void main() {
         // Voie lactee + nebuleuse
         float milky = exp(-pow(abs(dir.x * 0.6 + dir.y * 0.8 - 0.1) * 3.0, 2.0));
         col += vec3(0.35, 0.20, 0.60) * milky * 0.70;
-        col += vec3(0.9, 0.35, 0.65) * milky * noise(dir.xz * 3.0 + frameTimeCounter * 0.02) * 0.28;
-        col += vec3(0.2, 0.5, 0.9) * milky * noise(dir.xz * 5.0 - frameTimeCounter * 0.01) * 0.28;
+        float nebula = 0.5 + 0.5 * sin(dot(dir.xz, vec2(16.0, 11.0)) + frameTimeCounter * 0.02);
+        col += vec3(0.9, 0.35, 0.65) * milky * nebula * 0.28;
+        col += vec3(0.2, 0.5, 0.9) * milky * (1.0 - nebula) * 0.28;
 
         // Aurores
         float auroraBand = exp(-pow(abs(dir.y - 0.45) * 3.0, 2.0));
-        float auroraWave = noise(vec2(dir.x * 3.0 + frameTimeCounter * 0.15, dir.y * 8.0));
+        float auroraWave = 0.5 + 0.5 * sin(dir.x * 15.0 + dir.y * 12.0 + frameTimeCounter * 0.15);
         float aurora = auroraBand * smoothstep(0.35, 0.85, auroraWave);
         col += vec3(0.1, 1.0, 0.5) * aurora * 0.55;
         col += vec3(0.6, 0.2, 1.0) * aurora * 0.30;
@@ -87,9 +80,7 @@ void main() {
         float moonCore = 1.0 - smoothstep(0.0, 0.075, moonDist);
         float moonHalo = exp(-moonDist * 6.0) * 0.6;
         float moonOuter = exp(-moonDist * 2.0) * 0.18;
-        vec2 moonUV = dir.xy * 20.0;
-        float crater = noise(moonUV * 4.0) * 0.25 + noise(moonUV * 9.0) * 0.12;
-        vec3 moonCol = vec3(0.95, 0.96, 1.0) - crater * vec3(0.25, 0.25, 0.28);
+        vec3 moonCol = vec3(0.95, 0.96, 1.0);
         col += moonCol * moonCore * 1.3;
         col += vec3(0.65, 0.80, 1.0) * moonHalo;
         col += vec3(0.35, 0.45, 0.95) * moonOuter;
