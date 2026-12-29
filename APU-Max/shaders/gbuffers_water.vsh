@@ -1,4 +1,6 @@
 #version 120
+uniform mat4 gbufferModelViewInverse;
+uniform vec3 cameraPosition;
 varying vec2 texcoord;
 varying vec2 lmcoord;
 varying vec3 normal;
@@ -14,7 +16,7 @@ void main() {
     glcolor = gl_Color;
     vec4 viewP = gl_ModelViewMatrix * gl_Vertex;
     viewPos = viewP.xyz;
-    worldPos = viewP.xyz;
+    worldPos = (gbufferModelViewInverse * viewP).xyz + cameraPosition;
     fogFactor = clamp(length(viewP.xyz) / 80.0, 0.0, 1.0);
     vec4 pos = gl_Vertex;
     pos.y += sin(gl_Vertex.x * 1.5 + worldPos.z * 0.5) * 0.03;

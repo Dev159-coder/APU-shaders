@@ -1,8 +1,7 @@
 #version 120
-// APU Shader V3 - NORMAL - FIX 26.4.1
-
 uniform float frameTimeCounter;
 uniform vec3 cameraPosition;
+uniform mat4 gbufferModelViewInverse;
 
 varying vec2 texcoord;
 varying vec2 lmcoord;
@@ -24,7 +23,7 @@ void main() {
     isTrunk = 0.0;
 
     if (gl_Color.g > gl_Color.r * 1.15 && gl_Color.g > 0.35) {
-        if (normal.y > 0.5) {
+        if (gl_Normal.y > 0.5) {
             isGrass = 1.0;
         } else {
             isLeaf = 1.0;
@@ -36,7 +35,8 @@ void main() {
     }
 
     vec4 pos = gl_Vertex;
-    vec3 world = (gl_ModelViewMatrix * pos).xyz + cameraPosition;
+    vec4 viewPosition = gl_ModelViewMatrix * pos;
+    vec3 world = (gbufferModelViewInverse * viewPosition).xyz + cameraPosition;
 
     float windStrength = 0.09;
     float windSpeed = frameTimeCounter * 1.4;
